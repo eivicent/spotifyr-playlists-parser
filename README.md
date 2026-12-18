@@ -36,7 +36,7 @@ Deploy Quarto site     →  GitHub Pages
 ### Local development
 
 ```bash
-# 1. Install R packages used by the site (see deploy.yml) plus targets / spotifyr as needed
+# 1. Install R packages used by the site (see deploy.yml) plus targets
 # 2. Aggregate raw CSVs (requires data/daily/)
 Rscript src/scripts/process_data.R
 
@@ -47,6 +47,7 @@ quarto render
 ```
 
 Scraping locally also needs `secrets/my_secret` (see below) and Spotify app credentials in the environment.
+Install the packages listed in `.github/workflows/daily_parsing.yml` with `pak::pkg_install()` before running `Rscript src/scripts/daily_parsing.R`. The workflow pins the [spotifyr compatibility patch](https://github.com/sillyplots/spotifyr/pull/228) because CRAN's spotifyr 2.2.5 does not load with rvest 1.1.0.
 
 ## Data layout
 
@@ -99,7 +100,7 @@ Then locally (opens a browser):
 ```bash
 export HTTR_SERVER=127.0.0.1 HTTR_SERVER_PORT=1410
 # ensure SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET are in ~/.Renviron
-Rscript -e 'library(spotifyr); readRenviron("~/.Renviron"); Sys.setenv(HTTR_SERVER="127.0.0.1"); tok <- httr::oauth2.0_token(httr::oauth_endpoint(authorize="https://accounts.spotify.com/authorize", access="https://accounts.spotify.com/api/token"), httr::oauth_app("spotifyr", Sys.getenv("SPOTIFY_CLIENT_ID"), Sys.getenv("SPOTIFY_CLIENT_SECRET")), scope="user-read-recently-played user-read-email user-read-private", use_basic_auth=TRUE, cache=FALSE); dir.create("secrets", showWarnings=FALSE); saveRDS(list(tok), "secrets/my_secret")'
+Rscript -e 'readRenviron("~/.Renviron"); Sys.setenv(HTTR_SERVER="127.0.0.1"); tok <- httr::oauth2.0_token(httr::oauth_endpoint(authorize="https://accounts.spotify.com/authorize", access="https://accounts.spotify.com/api/token"), httr::oauth_app("spotifyr", Sys.getenv("SPOTIFY_CLIENT_ID"), Sys.getenv("SPOTIFY_CLIENT_SECRET")), scope="user-read-recently-played user-read-email user-read-private", use_basic_auth=TRUE, cache=FALSE); dir.create("secrets", showWarnings=FALSE); saveRDS(list(tok), "secrets/my_secret")'
 # Re-encrypt with the same passphrase stored in LARGE_SECRET_PASSPHRASE, then commit config/my_secret.gpg
 ```
 

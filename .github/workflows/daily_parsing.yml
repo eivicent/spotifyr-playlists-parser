@@ -34,11 +34,14 @@ jobs:
       - name: Restore cached R packages
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
+          # Use https://github.com/sillyplots/spotifyr/pull/228 until a CRAN release
+          # drops the unused html_session() import removed in rvest 1.1.0.
           packages: |
-            any::spotifyr
+            hadley/spotifyr@e3d659713f293596b8372537b2cd7fb1acac162a
+            rvest@1.1.0
             any::dplyr
             any::lubridate
-          cache-version: 1
+          cache-version: 2
 
       - name: Run script
         env:

@@ -1,6 +1,3 @@
-if (!requireNamespace("spotifyr", quietly = TRUE)) {
-  install.packages("spotifyr")
-}
 library(spotifyr)
 library(dplyr)
 library(lubridate)
