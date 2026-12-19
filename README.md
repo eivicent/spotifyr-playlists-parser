@@ -30,8 +30,8 @@ Deploy Quarto site     →  GitHub Pages
 ```
 
 1. **Daily parsing** (`.github/workflows/daily_parsing.yml`) — runs **3×/day** (`06:00`, `14:00`, `22:00` UTC), decrypts the OAuth token, calls Spotify Recently Played, appends/dedupes into per-day CSVs.
-2. **Process Data** (`.github/workflows/process_data.yml`) — runs `targets` (`_targets.R` + `src/R/pipeline_functions.R`) and commits aggregates under `data/processed/`.
-3. **Deploy** (`.github/workflows/deploy.yml`) — `quarto render` after Process Data succeeds, or when site source files change. The `docs/` output is built in CI only (not committed).
+2. **Process Data** (`.github/workflows/process_data.yml`) — runs `targets` when tracked CSVs or processing code change, and commits the input fingerprint alongside the aggregates in `data/processed/`. A failed run doesn't advance the fingerprint, so the next successful scrape can retry processing even if it found no new plays. Run the workflow manually to force processing.
+3. **Deploy** (`.github/workflows/deploy.yml`) — renders after successful processing if site inputs differ from the last successful Pages deployment, or if the site hasn't been published yet today (UTC). A daily scheduled check also refreshes date-sensitive pages. Site-source pushes and manual runs always build. The `docs/` output is built in CI only (not committed).
 
 ### Local development
 
