@@ -5,6 +5,11 @@ library(lubridate)
 source("src/R/daily_io.R")
 
 clean_api_call_output <- function(output_from_get_my_recently_played) {
+  # spotifyr can return an empty list when Spotify has no new plays.
+  if (NROW(output_from_get_my_recently_played) == 0L) {
+    return(empty_daily_df())
+  }
+
   artists_long <- output_from_get_my_recently_played$track.artists %>%
     bind_rows(.id = "song_id") %>%
     mutate(song_id = as.integer(.data$song_id))
